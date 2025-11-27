@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PMOD GPIO Message Passing - Lab Report 4</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #e0e0e0;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #1a1a2e;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            border: 1px solid #2d2d44;
+            position: relative;
+            transition: transform 0.3s ease;
+        }
+
+        .container:hover {
+            transform: translateY(-2px);
+        }
+
+        header {
+            text-align: center;
+            border-bottom: 3px solid #00d4ff;
+            padding-bottom: 30px;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        header::after {
+            content: '';
+            position: absolute;
+            bottom: -3px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #00d4ff, transparent);
+        }
+
+        h1 {
+            color: #00d4ff;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
+            transition: text-shadow 0.3s ease;
+        }
+
+        h1:hover {
+            text-shadow: 0 0 30px rgba(0, 212, 255, 0.8);
+        }
+
+        h2 {
+            color: #00d4ff;
+            font-size: 2em;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #2d2d44;
+            transition: border-color 0.3s ease;
+        }
+
+        h2:hover {
+            border-bottom-color: #00d4ff;
+        }
+
+        .subtitle {
+            color: #a0a0a0;
+            font-size: 1.2em;
+            margin-bottom: 20px;
+        }
+
+        .author-info {
+            background: #16213e;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border: 1px solid #2d2d44;
+            transition: all 0.3s ease;
+        }
+
+        .author-info:hover {
+            border-color: #00d4ff;
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.2);
+        }
+
+        .author-info p {
+            margin: 5px 0;
+        }
+
+        .author-info strong {
+            color: #00d4ff;
+        }
+
+        section {
+            margin: 40px 0;
+            opacity: 0;
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h3 {
+            color: #7b68ee;
+            font-size: 1.5em;
+            margin-top: 30px;
+            margin-bottom: 15px;
+        }
+
+        p {
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+
+        .abstract {
+            background: #16213e;
+            padding: 20px;
+            border-left: 4px solid #00d4ff;
+            border-radius: 5px;
+            margin: 30px 0;
+            font-style: italic;
+            transition: all 0.3s ease;
+        }
+
+        .abstract:hover {
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+            transform: translateX(5px);
+        }
+
+        .symbols-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: #16213e;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .symbols-table th {
+            background: linear-gradient(135deg, #00d4ff 0%, #7b68ee 100%);
+            color: #0f0c29;
+            padding: 12px;
+            text-align: left;
+            font-weight: bold;
+        }
+
+        .symbols-table td {
+            padding: 12px;
+            border-bottom: 1px solid #2d2d44;
+            transition: background 0.3s ease;
+        }
+
+        .symbols-table tr {
+            transition: all 0.3s ease;
+        }
+
+        .symbols-table tr:hover {
+            background: #1e2749;
+            transform: scale(1.01);
+        }
+
+        .toc {
+            background: #16213e;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border: 1px solid #2d2d44;
+        }
+
+        .toc ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .toc li {
+            padding: 10px 0;
+            border-bottom: 1px solid #2d2d44;
+            transition: all 0.3s ease;
+        }
+
+        .toc li:hover {
+            padding-left: 10px;
+            border-bottom-color: #00d4ff;
+        }
+
+        .toc a {
+            color: #a0a0a0;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: block;
+        }
+
+        .toc a:hover {
+            color: #00d4ff;
+            text-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+        }
+
+        .code-block {
+            background: #0d1117;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            line-height: 1.5;
+            border: 1px solid #2d2d44;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .code-block:hover {
+            border-color: #00d4ff;
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.2);
+        }
+
+        .code-block pre {
+            margin: 0;
+        }
+
+        .code-block .comment {
+            color: #6e7681;
+        }
+
+        .code-block .keyword {
+            color: #ff7b72;
+        }
+
+        .code-block .string {
+            color: #a5d6ff;
+        }
+
+        .code-block .number {
+            color: #79c0ff;
+        }
+
+        .code-block .function {
+            color: #d2a8ff;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #00d4ff;
+            color: #0f0c29;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            opacity: 0;
+        }
+
+        .code-block:hover .copy-btn {
+            opacity: 1;
+        }
+
+        .copy-btn:hover {
+            background: #7b68ee;
+            transform: scale(1.05);
+        }
+
+        .copy-btn:active {
+            transform: scale(0.95);
+        }
+
+        .pin-config {
+            background: #16213e;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border: 1px solid #2d2d44;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .pin-config:hover {
+            border-color: #00d4ff;
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .pin-config h4 {
+            color: #00d4ff;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .pin-config h4::after {
+            content: '▼';
+            transition: transform 0.3s ease;
+            color: #7b68ee;
+        }
+
+        .pin-config.collapsed h4::after {
+            transform: rotate(-90deg);
+        }
+
+        .pin-config ul {
+            list-style: none;
+            padding-left: 0;
+            max-height: 500px;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .pin-config.collapsed ul {
+            max-height: 0;
+        }
+
+        .pin-config li {
+            padding: 8px 0;
+            border-bottom: 1px solid #2d2d44;
+            transition: padding-left 0.3s ease;
+        }
+
+        .pin-config li:hover {
+            padding-left: 10px;
+            color: #00d4ff;
+        }
+
+        .sequence {
+            background: #1e2749;
+            padding: 20px;
+            border-left: 4px solid #ffc107;
+            border-radius: 8px;
+            margin: 20px 0;
+            transition: all 0.3s ease;
+        }
+
+        .sequence:hover {
+            box-shadow: 0 0 20px rgba(255, 193, 7, 0.3);
+            transform: translateX(5px);
+        }
+
+        .sequence ol {
+            padding-left: 20px;
+        }
+
+        .sequence li {
+            margin: 10px 0;
+            transition: color 0.3s ease;
+        }
+
+        .sequence li:hover {
+            color: #ffc107;
+        }
+
+        .challenges {
+            background: #2d1b1b;
+            padding: 20px;
+            border-left: 4px solid #ff6b6b;
+            border-radius: 8px;
+            margin: 20px 0;
+            transition: all 0.3s ease;
+        }
+
+        .challenges:hover {
+            box-shadow: 0 0 20px rgba(255, 107, 107, 0.3);
+            transform: translateX(5px);
+        }
+
+        .challenges h4 {
+            color: #ff6b6b;
+            margin-bottom: 10px;
+        }
+
+        code {
+            background: #0d1117;
+            color: #00d4ff;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            border: 1px solid #2d2d44;
+        }
+
+        ul li {
+            margin: 8px 0;
+            transition: padding-left 0.3s ease;
+        }
+
+        ul li:hover {
+            padding-left: 10px;
+            color: #00d4ff;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid #2d2d44;
+            color: #a0a0a0;
+        }
+
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: linear-gradient(135deg, #00d4ff 0%, #7b68ee 100%);
+            color: #0f0c29;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(0, 212, 255, 0.4);
+            font-size: 24px;
+            font-weight: bold;
+            z-index: 1000;
+        }
+
+        .back-to-top.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .back-to-top:hover {
+            transform: translateY(-5px) scale(1.1);
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.6);
+        }
+
+        .section-highlight {
+            background: rgba(0, 212, 255, 0.1);
+            border-left: 3px solid #00d4ff;
+            padding-left: 10px;
+            transition: all 0.3s ease;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 2em;
+            }
+
+            h2 {
+                font-size: 1.5em;
+            }
+
+            .back-to-top {
+                bottom: 20px;
+                right: 20px;
+                width: 45px;
+                height: 45px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>PMOD General-Purpose-Input-Output (GPIO)</h1>
+            <h2>Message Passing</h2>
+            <p class="subtitle">Laboratory 4</p>
+            <p class="subtitle">Laboratory Report 4</p>
+            
+            <div class="author-info">
+                <p><strong>Course:</strong> EE 3420: Microprocessors</p>
+                <p><strong>Section:</strong> L01</p>
+                <p><strong>Submitted by:</strong> Ibrahima Balde</p>
+                <p><strong>Email:</strong> bah.ibra1222@gmail.com</p>
+                <p><strong>Date:</strong> March 27th, 2025</p>
+            </div>
+        </header>
+
+        <section id="abstract">
+            <h2>Abstract</h2>
+            <div class="abstract">
+                <p>This laboratory focused on inter-board communication using GPIO over the Blackboard FPGA's PMOD interface. The objective was to simulate traffic light behavior shared across two boards using message passing through GPIO signals. A switch determined whether the board acted as the North/South (N/S) controller or East/West (E/W) follower. The project involved configuring PMOD GPIO pins as outputs and inputs, establishing a signaling protocol between the boards, and synchronizing light sequences. This lab reinforced low-level hardware control, timing synchronization, and communication protocol design between microprocessors.</p>
+            </div>
+        </section>
+
+        <section id="symbols">
+            <h2>List of Symbols and Abbreviations</h2>
+            <table class="symbols-table">
+                <thead>
+                    <tr>
+                        <th>Symbol/Abbreviation</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>GPIO</strong></td>
+                        <td>General Purpose Input Output</td>
+                    </tr>
+                    <tr>
+                        <td><strong>FPGA</strong></td>
+                        <td>Field Programmable Gate Array</td>
+                    </tr>
+                    <tr>
+                        <td><strong>PMOD</strong></td>
+                        <td>Peripheral Module Interface</td>
+                    </tr>
+                    <tr>
+                        <td><strong>NS</strong></td>
+                        <td>North/South Board (Controller)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>EW</strong></td>
+                        <td>East/West Board (Follower)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section id="toc">
+            <h2>Table of Contents</h2>
+            <div class="toc">
+                <ul>
+                    <li><a href="#introduction">Introduction</a></li>
+                    <li><a href="#hardware">Hardware and Pin Configuration</a></li>
+                    <li><a href="#software">Software Implementation</a></li>
+                    <li><a href="#results">Results and Observations</a></li>
+                    <li><a href="#conclusion">Conclusion</a></li>
+                    <li><a href="#appendices">Appendices</a></li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="introduction">
+            <h2>Introduction</h2>
+            <p>This lab introduced GPIO-based message passing between two Blackboard FPGA systems. Using a simple signaling protocol, one board (N/S) controlled the traffic light sequence while the other board (E/W) mirrored its state based on received signals. Synchronization was achieved through memory-mapped register control of PMOD GPIO pins. The goal was to simulate a coordinated traffic light system across two processors.</p>
+        </section>
+
+        <section id="hardware">
+            <h2>Hardware and Pin Configuration</h2>
+            <p>The hardware used for this lab includes the blackboard development board, PMODC GPIO pins, tricolor LEDS, PMOD communication wiring, and switches. The components are connected and controlled using memory-mapped registers.</p>
+            
+            <div class="pin-config" onclick="this.classList.toggle('collapsed')">
+                <h4>PMODC GPIO Pins Used:</h4>
+                <ul>
+                    <li><strong>Pin 2 (Bit 16):</strong> Blue</li>
+                    <li><strong>Pin 3 (Bit 17):</strong> Red</li>
+                    <li><strong>Pin 4 (Bit 18):</strong> Green</li>
+                </ul>
+            </div>
+
+            <div class="pin-config" onclick="this.classList.toggle('collapsed')">
+                <h4>LED Colors:</h4>
+                <ul>
+                    <li><strong>Red:</strong> Bit 17 (0x20000)</li>
+                    <li><strong>Green:</strong> Bit 18 (0x40000)</li>
+                    <li><strong>Yellow:</strong> Bits 17 | 18 (0x60000)</li>
+                </ul>
+            </div>
+
+            <div class="pin-config" onclick="this.classList.toggle('collapsed')">
+                <h4>PMOD Communication Wiring:</h4>
+                <ul>
+                    <li>PMODC[0:3] of board A connected to PMODC[4:7] of board B (per instructions)</li>
+                    <li>GND connected between boards</li>
+                </ul>
+            </div>
+
+            <div class="pin-config" onclick="this.classList.toggle('collapsed')">
+                <h4>Switch (SW0):</h4>
+                <ul>
+                    <li>If high (1), board acts as NS (controller)</li>
+                    <li>If low (0), board acts as EW (follower)</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="software">
+            <h2>Software Implementation</h2>
+            <p>Implemented in C using memory-mapped registers for both input and output control. The software determines the board's role using Switch_Data, sets GPIO directions accordingly, and performs timed light state changes.</p>
+            
+            <h3>Memory-Mapped Register Control</h3>
+            <ul>
+                <li><code>Switch_Data = *((uint32_t *)0x41220000)</code></li>
+                <li><code>Bank0_Dir</code>, <code>Bank0_Enable</code>, <code>Bank0_Output</code> control the onboard LED.</li>
+                <li><code>Bank2_Dir</code>, <code>Bank2_Enable</code>, <code>Bank2_Output</code> used to signal to the other board.</li>
+                <li><code>Bank2_Input</code> is used to receive signals from the controller (in follower mode).</li>
+            </ul>
+
+            <h3>The sequence implemented:</h3>
+            <div class="sequence">
+                <ol>
+                    <li>Both boards start RED (0x20000).</li>
+                    <li>NS turns GREEN, EW remains RED.</li>
+                    <li>NS turns YELLOW, EW remains RED.</li>
+                    <li>NS turns RED, EW remains RED.</li>
+                    <li>EW turns GREEN, NS remains RED.</li>
+                    <li>EW turns YELLOW, NS remains RED.</li>
+                    <li>EW turns RED, NS remains RED.</li>
+                    <li>Loop repeats.</li>
+                </ol>
+            </div>
+        </section>
+
+        <section id="results">
+            <h2>Results and Observations</h2>
+            <ul>
+                <li>Successful communication between two Blackboard boards over PMOD GPIO.</li>
+                <li>LED states changed in sync with protocol.</li>
+                <li>Direction and enable registers had to be correctly configured before driving output.</li>
+                <li>The use of bit masking with 0x70000 to isolate bits 16, 17, and 18 proved effective for signaling.</li>
+            </ul>
+
+            <div class="challenges">
+                <h4>Challenges Encountered:</h4>
+                <ul>
+                    <li>Forgetting to set enable bits caused LEDs not to light up.</li>
+                    <li>Without initial delay or sync, the boards could get out of phase; fixed by using consistent sleep() values and starting with RED on both.</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="conclusion">
+            <h2>Conclusion</h2>
+            <p>This lab demonstrated the fundamentals of inter-processor communication using GPIO. The traffic light simulation required precise control of memory-mapped registers, accurate timing, and synchronization between boards. The design showcased how GPIO can be used for simple and effective message passing in multi-processor systems. This experiment laid a foundation for more advanced communication strategies in embedded systems.</p>
+        </section>
+
+        <section id="appendices">
+            <h2>Appendices</h2>
+            <h3>Submitted Code Files:</h3>
+            <p>TrafficLight.c</p>
+
+            <h3>Lab 4 Code</h3>
+            <div class="code-block">
+                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                <pre><span class="comment">/*
+traffic light
+*/</span>
+<span class="keyword">#include</span> <span class="string">&lt;unistd.h&gt;</span>
+<span class="keyword">#include</span> <span class="string">&lt;stdint.h&gt;</span>
+<span class="keyword">#define</span> Switch_Data     *((<span class="keyword">uint32_t</span> *)<span class="number">0x41220000</span>)  <span class="comment">// switches are the lower 12 bits</span>
+
+<span class="comment">// Defines for Bank 0 (Bank 0 controal on-board stuff)</span>
+<span class="keyword">#define</span> Bank0_Dir     	*((<span class="keyword">uint32_t</span> *)<span class="number">0xE000A204</span>)            <span class="comment">//set each pin as input (0) or output(1)</span>
+<span class="keyword">#define</span> Bank0_Enable    *((<span class="keyword">uint32_t</span> *)<span class="number">0xE000A208</span>)           <span class="comment">// Enable output driver (has to be 1 to drive pin)</span>
+<span class="keyword">#define</span> bank0_Input     *((<span class="keyword">uint32_t</span> *)<span class="number">0xE000A060</span>)          <span class="comment">//Read current pin state</span>
+<span class="keyword">#define</span> Bank0_Output    *((<span class="keyword">uint32_t</span> *)<span class="number">0xE000A040</span>)         <span class="comment">//write output vaues</span>
+
+<span class="comment">// Defines for Bank 2 (Bank 2 is connted to PMOD headers pin connector used to connect boards so they can talk to each other)</span>
+<span class="keyword">#define</span> Bank2_Dir     	*((<span class="keyword">uint32_t</span> *)<span class="number">0xE000A284</span>)            <span class="comment">//set each pin as input (0) or output(1)</span>
+<span class="keyword">#define</span> Bank2_Enable    *((<span class="keyword">uint32_t</span> *)<span class="number">0xE000A288</span>)           <span class="comment">// Enable output driver (has to be 1 to drive pin)</span>
+<span class="keyword">#define</span> Bank2_Input     *((<span class="keyword">uint32_t</span> *)<span class="number">0xE000A068</span>)          <span class="comment">//Read current pin state</span>
+<span class="keyword">#define</span> Bank2_Output     *((<span class="keyword">uint32_t</span> *)<span class="number">0xE000A048</span>)        <span class="comment">//write output vaues</span>
+
+<span class="comment">/*
+PMODC pin 1  0x8000
+PMODC pin 2  0x10000
+PMODC pin 3  0x20000
+PMODC pin 4  0x40000
+PMODC pin 7  0x80000
+PMODC pin 8  0x100000
+PMODC pin 9  0x200000
+PMODC pin 10 0x400000
+
+***Color Coding For LEDS***
+Blue LED --> 0x10000
+Red LED --> 0x20000
+Green LED --> 0x40000
+Yellow LED -->   0x20000 | 0x40000   (Green LED | RED LED)
+*/</span>
+
+<span class="keyword">int</span> <span class="function">main</span>(<span class="keyword">void</span>)
+    {
+       <span class="keyword">uint32_t</span> signal;
+       
+       
+        Bank0_Dir = <span class="number">0x70000</span>; <span class="comment">//0x 70000 = 0b 0111 0000 0000 0000 0000 set bit/pins 16, 17, 18 to an output I want to drive this bit myself</span>
+        Bank0_Enable = <span class="number">0x70000</span>; <span class="comment">// enables us to drive bits we just set to outputs</span>
+
+        Bank2_Dir = <span class="number">0x70000</span>; <span class="comment">//0x 70000 = 0b 0111 0000 0000 0000 0000 set bit/pins 16, 17, 18 to an output I want to drive this bit myself</span>
+        Bank2_Enable = <span class="number">0x70000</span>; <span class="comment">// enables us to drive bits we just set to outputs</span>
+
+        <span class="keyword">while</span>(<span class="number">1</span>)
+            {
+
+                <span class="keyword">uint32_t</span> tempSwitch = Switch_Data;
+
+                <span class="keyword">if</span>((tempSwitch &= <span class="number">0x1</span> ))
+                    {
+
+                        <span class="comment">// turns master red for 2 seconds</span>
+                        Bank0_Output = <span class="number">0x20000</span>;
+                        <span class="function">sleep</span>(<span class="number">2</span>);
+
+                        <span class="comment">//turns master green for two seconds and signals to slave stay red</span>
+                        Bank0_Output = <span class="number">0x40000</span>;
+                        Bank2_Output = <span class="number">0x20000</span>;
+                        <span class="function">sleep</span>(<span class="number">2</span>);
+
+                        <span class="comment">//turns master yellow for one second and signals to slave stay red</span>
+                        Bank0_Output =  <span class="number">0x20000</span> | <span class="number">0x40000</span>;
+                        Bank2_Output = <span class="number">0x20000</span>;
+                        <span class="function">sleep</span>(<span class="number">1</span>);
+
+                        <span class="comment">//turns master red for two seconds and signals to slave to stay red</span>
+                        Bank0_Output = <span class="number">0x20000</span>;
+                        Bank2_Output = <span class="number">0x20000</span>;
+                        <span class="function">sleep</span>(<span class="number">2</span>);
+
+                        <span class="comment">//keeps master red for two seconds and signals to turn green</span>
+                        Bank0_Output = <span class="number">0x20000</span>;
+                        Bank2_Output = <span class="number">0x40000</span>;
+                        <span class="function">sleep</span>(<span class="number">2</span>);
+
+                        <span class="comment">//keeps master red for two seconds and signals slave to turn yellow</span>
+                        Bank0_Output = <span class="number">0x20000</span>;
+                        Bank2_Output = <span class="number">0x20000</span> | <span class="number">0x40000</span>;
+                        <span class="function">sleep</span>(<span class="number">2</span>);
+
+                        <span class="comment">//keeps master red for two seconds and signals slave to turn red</span>
+                        Bank0_Output = <span class="number">0x20000</span>;
+                        Bank2_Output = <span class="number">0x20000</span>;
+                        <span class="function">sleep</span>(<span class="number">2</span>);
+
+                    }
+                <span class="keyword">else</span>
+                    {
+                        signal = Bank2_Input;
+
+                        <span class="comment">// ANDS the signal its getting from the master with 0x70000 (0x70000 = 0b 0111 0000 0000 0000 0000) to see what color it needs to be</span>
+                        <span class="keyword">if</span>((signal & <span class="number">0x700000</span>) == <span class="number">0x20000</span>)
+                            {
+                                Bank0_Dir = <span class="number">0x20000</span> ;
+                                Bank0_Enable = <span class="number">0x20000</span>;
+                                Bank0_Output = <span class="number">0x20000</span>;
+                            }
+
+                        <span class="comment">// ANDS the signal its getting from the master with 0x70000 (0x70000 = 0b 0111 0000 0000 0000 0000) to see what color it needs to be</span>
+                        <span class="keyword">else if</span>((signal & (<span class="number">0x700000</span>)) == <span class="number">0x40000</span>)
+                            {
+                                Bank0_Dir = <span class="number">0x40000</span> ;
+                                Bank0_Enable = <span class="number">0x40000</span>;
+                                Bank0_Output = <span class="number">0x40000</span>;
+                            }
+
+                        <span class="comment">// ANDS the signal its getting from the master with 0x70000 (0x70000 = 0b 0111 0000 0000 0000 0000) to see what color it needs to be</span>
+                        <span class="keyword">else if</span>((signal & (<span class="number">0x700000</span>)) ==  (<span class="number">0x20000</span> | <span class="number">0x40000</span>))
+                            {
+                                Bank0_Dir = <span class="number">0x20000</span> | <span class="number">0x40000</span> ;
+                                Bank0_Enable = <span class="number">0x20000</span> | <span class="number">0x40000</span>;
+                                Bank0_Output = <span class="number">0x20000</span> | <span class="number">0x40000</span>;
+                            }
+
+                        <span class="comment">// ANDS the signal its getting from the master with 0x70000 (0x70000 = 0b 0111 0000 0000 0000 0000) to see what color it needs to be</span>
+                        <span class="keyword">else</span>
+                            {
+                                Bank0_Dir = <span class="number">0x20000</span> ;
+                                Bank0_Enable = <span class="number">0x20000</span>;
+                                Bank0_Output = <span class="number">0x20000</span>;
+                            }
+                    }
+            }
+
+        <span class="keyword">return</span> <span class="number">1</span>;
+    }</pre>
+            </div>
+
+            <h3>References:</h3>
+            <ul>
+                <li>EE 3420 Lecture Notes</li>
+                <li>Professor Welker</li>
+            </ul>
+        </section>
+
+        <section id="lab-instructions">
+            <h2>Lab Instructions</h2>
+            <div class="pin-config" onclick="this.classList.toggle('collapsed')">
+                <h4>Background and Related Materials</h4>
+                <ul>
+                    <li>Message passing between microcontrollers is an essential form of communication. Systems consisting of multiple processors can require a method to synchronize the two processors. The synchronization can occur through hardware or software. Utilizing the GPIO ports on a processor to send a flag or a message from one processor to the other is a less complicated design than creating dual port memory locations where both processors can read and write the same physical memory. This laboratory leverages what you have learned in the previous labs.</li>
+                </ul>
+            </div>
+
+            <h3>Laboratory Assignment – General Description</h3>
+            <p>In this laboratory you will be using two microprocessors cooperating to create a simulation of a message being passed between the microprocessors.</p>
+
+            <div class="sequence">
+                <ol>
+                    <li>Blackboard PMODC0-3 will be setup as outputs and connected to the opposite board PMODC bits 4-7.</li>
+                    <li>The team needs to agree on the communications protocol. For example, what value sent across the link = what color. I.E. send a 1 to slave turns on red, send a 0 turns all off. The sequence and values you decide need to be written in your report.</li>
+                    <li>Set up the PMOD GPIO, to set PMODC [0:3] to be outputs.</li>
+                    <li>One board will be N/S the other one E/W. If SW0 is a 1 than the board is N/S else it is E/W</li>
+                    <li>The E/W receives a value to change the lights the N/S sends it. The labs partners must demonstrate being both the N/S and the E/W.</li>
+                    <li>At time 0 LD12 is red on both boards.</li>
+                    <li>Delay 2 seconds N/S turns green, and E/W remains red.</li>
+                    <li>Delay 2 Second N/S turns yellow and E/W remains red.</li>
+                    <li>Delay 1 second N/S turns red and E/W remains red</li>
+                    <li>Delay 2 seconds E/W turns green, and N/S remains red.</li>
+                    <li>Delay 2 Second E/W turns yellow and N/S remains red.</li>
+                    <li>Delay 1 second E/W turns red and N/S remains red</li>
+                    <li>Repeat this loop.</li>
+                </ol>
+            </div>
+        </section>
+
+        <footer>
+            <p>&copy; 2025 Ibrahima Balde - EE 3420 Laboratory Report 4</p>
+        </footer>
+    </div>
+
+    <div class="back-to-top" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">↑</div>
+
+    <script>
+        // Back to top button visibility
+        window.addEventListener('scroll', function() {
+            const backToTop = document.querySelector('.back-to-top');
+            if (window.pageYOffset > 300) {
+                backToTop.classList.add('visible');
+            } else {
+                backToTop.classList.remove('visible');
+            }
+        });
+
+        // Copy code functionality
+        function copyCode(btn) {
+            const codeBlock = btn.nextElementSibling;
+            const text = codeBlock.textContent;
+            
+            navigator.clipboard.writeText(text).then(function() {
+                const originalText = btn.textContent;
+                btn.textContent = 'Copied!';
+                btn.style.background = '#4caf50';
+                
+                setTimeout(function() {
+                    btn.textContent = originalText;
+                    btn.style.background = '';
+                }, 2000);
+            }).catch(function(err) {
+                console.error('Failed to copy:', err);
+                btn.textContent = 'Error';
+            });
+        }
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Intersection Observer for section highlighting
+        const sections = document.querySelectorAll('section');
+        const observerOptions = {
+            root: null,
+            rootMargin: '-20% 0px -60% 0px',
+            threshold: 0
+        };
+
+        const observer = new IntersectionObserver(function(entries) {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                }
+            });
+        }, observerOptions);
+
+        sections.forEach(section => {
+            observer.observe(section);
+        });
+
+        // Add stagger animation delay to sections
+        sections.forEach((section, index) => {
+            section.style.animationDelay = `${index * 0.1}s`;
+        });
+    </script>
+</body>
+</html>
